@@ -77,12 +77,12 @@ public enum ChannelFlags
     HideMediaDownloadOptions = 1 << 15,
 
     /// <summary>
-    /// This channel's metadata has been obfuscated because the current user cannot view it. Only ever set on channels received over the Gateway; the HTTP API never sets this flag. See Obfuscated Channels.
+    /// This channel's metadata has been obfuscated because the current user cannot view it. Only ever set on channels received over the Gateway; the HTTP API never sets this flag.
     /// </summary>
     ChannelObfuscated = 1 << 17,
 
     /// <summary>
-    /// This channel is a Spoiler Channel i.e. users must opt in to view its contents. Can be set on all textual guild channels and voice channels (not <see cref="ChannelType.StageGuildChannel"/>). Can only be set if channel's nsfw is false.
+    /// This channel is a Spoiler Channel i.e. users must opt in to view its contents. Can be set on all textual guild channels and voice channels (not <see cref="ChannelType.StageGuildChannel"/>). Can only be set if channel's nsfw is <see langword="false"/>.
     /// </summary>
     IsSpoilerChannel = 1 << 21,
 }
