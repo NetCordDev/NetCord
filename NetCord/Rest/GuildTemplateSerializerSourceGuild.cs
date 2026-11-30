@@ -20,7 +20,7 @@ public class GuildTemplateSerializerSourceGuild(JsonGuildTemplateSerializedSourc
 
     public IReadOnlyDictionary<ulong, Role> Roles { get; } = jsonModel.Roles.ToDictionary(r => r.Id, r => new Role(r, 0, client));
 
-    public IReadOnlyDictionary<ulong, IGuildChannel> Channels { get; } = jsonModel.Channels.ToDictionary(c => c.Id, c => IGuildChannel.CreateFromJson(c, 0, client));
+    public IReadOnlyDictionary<ulong, IGuildChannel> Channels { get; } = jsonModel.Channels.ToDictionary(c => c.Id, c => IGuildChannel.Create(c, 0, client));
 
     public ulong? AfkChannelId { get; } = jsonModel.AfkChannelId;
 

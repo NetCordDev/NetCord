@@ -5,7 +5,7 @@ namespace NetCord;
 
 internal static class GuildThreadGenerator
 {
-    public static IEnumerable<GuildThread> CreateThreads(JsonChannel[] threads, JsonThreadUser[] users, RestClient client)
+    public static IEnumerable<IGuildThread> CreateThreads(JsonChannel[] threads, JsonThreadUser[] users, RestClient client)
     {
         var usersMap = users.ToDictionary(u => u.ThreadId);
 
@@ -14,7 +14,7 @@ internal static class GuildThreadGenerator
             if (usersMap.TryGetValue(thread.Id, out var user))
                 thread.CurrentUser = user;
 
-            return GuildThread.CreateFromJson(thread, client);
+            return IGuildThread.Create(thread, client);
         });
     }
 }

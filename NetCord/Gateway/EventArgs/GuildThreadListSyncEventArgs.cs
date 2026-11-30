@@ -9,7 +9,7 @@ public class GuildThreadListSyncEventArgs(JsonGuildThreadListSyncEventArgs jsonM
 
     public IReadOnlyList<ulong>? ChannelIds { get; } = jsonModel.ChannelIds;
 
-    public IReadOnlyDictionary<ulong, GuildThread> Threads { get; } = dictionaryProvider.CreateDictionary(GuildThreadGenerator.CreateThreads(jsonModel.Threads,
+    public IReadOnlyDictionary<ulong, IGuildThread> Threads { get; } = dictionaryProvider.CreateDictionary(GuildThreadGenerator.CreateThreads(jsonModel.Threads,
                                                                                                                                              jsonModel.Users,
                                                                                                                                              client),
                                                                                                           thread => thread.Id,

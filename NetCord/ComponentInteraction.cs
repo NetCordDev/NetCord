@@ -167,7 +167,7 @@ public class ChannelSelectInteractionData : EntitySelectInteractionData
             Values = [];
     }
 
-    public new IReadOnlyList<Channel> Values { get; }
+    public new IReadOnlyList<IChannel> Values { get; }
 }
 
 public class ModalSubmitInteraction(JsonModalSubmitInteraction jsonModel, Guild? guild, InteractionResponseDelegate sendResponseAsync, RestClient client) : ComponentInteraction(jsonModel, guild, sendResponseAsync, client)

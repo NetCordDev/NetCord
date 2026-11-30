@@ -142,7 +142,7 @@ public sealed class ImmutableGatewayClientCache : IGatewayClientCache
         return this;
     }
 
-    public IGatewayClientCache CacheGuildThread(GuildThread thread)
+    public IGatewayClientCache CacheGuildThread(IGuildThread thread)
     {
         var guildId = thread.GuildId;
         var guilds = _guilds;
@@ -156,7 +156,7 @@ public sealed class ImmutableGatewayClientCache : IGatewayClientCache
                 && activeThreads.TryGetValue(thread.Id, out var oldThread)
                 && oldThread.CurrentUser is { } oldCurrentUser)
             {
-                thread = thread.Clone();
+                thread = (IGuildThread)thread.Clone();
                 thread.CurrentUser = oldCurrentUser;
             }
 
@@ -269,7 +269,7 @@ public sealed class ImmutableGatewayClientCache : IGatewayClientCache
         return this;
     }
 
-    public IGatewayClientCache SyncGuildActiveThreads(ulong guildId, IReadOnlyList<ulong>? channelIds, IReadOnlyDictionary<ulong, GuildThread> threads)
+    public IGatewayClientCache SyncGuildActiveThreads(ulong guildId, IReadOnlyList<ulong>? channelIds, IReadOnlyDictionary<ulong, IGuildThread> threads)
     {
         var guilds = _guilds;
         if (guilds.TryGetValue(guildId, out var guild))

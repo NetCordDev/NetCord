@@ -21,7 +21,7 @@ public class Guild : RestGuild, ICloneable
         VoiceStates = CreateVoiceStates(jsonModel, client, dictionaryProvider);
         Users = CreateUsers(jsonModel, client, dictionaryProvider);
         Channels = CreateChannels(jsonModel, client, dictionaryProvider);
-        ActiveThreads = dictionaryProvider.CreateDictionary(jsonModel.ActiveThreads, t => t.Id, t => GuildThread.CreateFromJson(t, client));
+        ActiveThreads = dictionaryProvider.CreateDictionary(jsonModel.ActiveThreads, t => t.Id, t => IGuildThread.Create(t, client));
         Presences = CreatePresences(jsonModel, client, dictionaryProvider);
         StageInstances = dictionaryProvider.CreateDictionary(jsonModel.StageInstances, s => s.Id, s => new StageInstance(s, client));
         ScheduledEvents = dictionaryProvider.CreateDictionary(jsonModel.ScheduledEvents, e => e.Id, e => new GuildScheduledEvent(e, client));
@@ -99,13 +99,13 @@ public class Guild : RestGuild, ICloneable
     private static IReadOnlyDictionary<ulong, IGuildChannel> CreateChannels(JsonGuild jsonModel, RestClient client, IDictionaryProvider dictionaryProvider)
     {
         var guildId = jsonModel.Id;
-        return dictionaryProvider.CreateDictionary(jsonModel.Channels, c => c.Id, c => IGuildChannel.CreateFromJson(c, guildId, client));
+        return dictionaryProvider.CreateDictionary(jsonModel.Channels, c => c.Id, c => IGuildChannel.Create(c, guildId, client));
     }
 
     /// <summary>
-    /// An array of <see cref="GuildThread"/> objects, representing all active threads in the <see cref="Guild"/> that current user has permission to view.
+    /// An array of <see cref="IGuildThread"/> objects, representing all active threads in the <see cref="Guild"/> that current user has permission to view.
     /// </summary>
-    public IReadOnlyDictionary<ulong, GuildThread> ActiveThreads { get; set; }
+    public IReadOnlyDictionary<ulong, IGuildThread> ActiveThreads { get; set; }
 
     /// <summary>
     /// A dictionary of <see cref="Presence"/> objects, will only include offline users if <see cref="IsLarge"/> is <see langword="true"/>.

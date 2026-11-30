@@ -15,9 +15,9 @@ public partial class RestClient
     /// <param name="channelId">The ID of the channel to retrieve.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(Channel)], nameof(Channel.Id), Cast = true)]
-    public async Task<Channel> GetChannelAsync(ulong channelId, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
-        => Channel.CreateFromJson(await (await SendRequestAsync(HttpMethod.Get, $"/channels/{channelId}", null, new(channelId), properties, cancellationToken: cancellationToken).ConfigureAwait(false)).ToObjectAsync(Serialization.Default.JsonChannel).ConfigureAwait(false), this);
+    [GenerateAlias([typeof(IChannel)], nameof(IChannel.Id), Cast = true)]
+    public async Task<IChannel> GetChannelAsync(ulong channelId, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
+        => IChannel.Create(await (await SendRequestAsync(HttpMethod.Get, $"/channels/{channelId}", null, new(channelId), properties, cancellationToken: cancellationToken).ConfigureAwait(false)).ToObjectAsync(Serialization.Default.JsonChannel).ConfigureAwait(false), this);
 
     /// <summary>
     /// Modifies a group DM channel's properties.
@@ -27,12 +27,12 @@ public partial class RestClient
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
     [GenerateAlias([typeof(GroupDMChannel)], nameof(GroupDMChannel.Id), Cast = true)]
-    public async Task<Channel> ModifyGroupDMChannelAsync(ulong channelId, Action<GroupDMChannelOptions> action, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
+    public async Task<IChannel> ModifyGroupDMChannelAsync(ulong channelId, Action<GroupDMChannelOptions> action, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
     {
         GroupDMChannelOptions groupDMChannelOptions = new();
         action(groupDMChannelOptions);
         using (HttpContent content = new JsonContent<GroupDMChannelOptions>(groupDMChannelOptions, Serialization.Default.GroupDMChannelOptions))
-            return Channel.CreateFromJson(await (await SendRequestAsync(HttpMethod.Patch, content, $"/channels/{channelId}", null, new(channelId), properties, cancellationToken: cancellationToken).ConfigureAwait(false)).ToObjectAsync(Serialization.Default.JsonChannel).ConfigureAwait(false), this);
+            return IChannel.Create(await (await SendRequestAsync(HttpMethod.Patch, content, $"/channels/{channelId}", null, new(channelId), properties, cancellationToken: cancellationToken).ConfigureAwait(false)).ToObjectAsync(Serialization.Default.JsonChannel).ConfigureAwait(false), this);
     }
 
     /// <summary>
@@ -42,13 +42,13 @@ public partial class RestClient
     /// <param name="action">An action delegate used to configure the updated channel options.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(IGuildChannel)], nameof(IGuildChannel.Id), Cast = true)]
-    public async Task<Channel> ModifyGuildChannelAsync(ulong channelId, Action<GuildChannelOptions> action, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
+    [GenerateAlias([typeof(IMaybeObfuscatedGuildChannel)], nameof(IMaybeObfuscatedGuildChannel.Id), Cast = true)]
+    public async Task<IChannel> ModifyGuildChannelAsync(ulong channelId, Action<GuildChannelOptions> action, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
     {
         GuildChannelOptions guildChannelOptions = new();
         action(guildChannelOptions);
         using (HttpContent content = new JsonContent<GuildChannelOptions>(guildChannelOptions, Serialization.Default.GuildChannelOptions))
-            return Channel.CreateFromJson(await (await SendRequestAsync(HttpMethod.Patch, content, $"/channels/{channelId}", null, new(channelId), properties, cancellationToken: cancellationToken).ConfigureAwait(false)).ToObjectAsync(Serialization.Default.JsonChannel).ConfigureAwait(false), this);
+            return IChannel.Create(await (await SendRequestAsync(HttpMethod.Patch, content, $"/channels/{channelId}", null, new(channelId), properties, cancellationToken: cancellationToken).ConfigureAwait(false)).ToObjectAsync(Serialization.Default.JsonChannel).ConfigureAwait(false), this);
     }
 
     /// <summary>
@@ -58,7 +58,7 @@ public partial class RestClient
     /// <param name="statusProperties">The status to apply to the channel.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(VoiceGuildChannel)], nameof(VoiceGuildChannel.Id))]
+    [GenerateAlias([typeof(IMaybeObfuscatedVoiceGuildChannel)], nameof(IMaybeObfuscatedVoiceGuildChannel.Id), TypeNameOverride = nameof(VoiceGuildChannel))]
     public async Task SetVoiceGuildChannelStatusAsync(ulong channelId, VoiceGuildChannelStatusProperties statusProperties, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
     {
         using (HttpContent content = new JsonContent<VoiceGuildChannelStatusProperties>(statusProperties, Serialization.Default.VoiceGuildChannelStatusProperties))
@@ -71,9 +71,9 @@ public partial class RestClient
     /// <param name="channelId">The ID of the channel to delete.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(Channel)], nameof(Channel.Id), Cast = true)]
-    public async Task<Channel> DeleteChannelAsync(ulong channelId, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
-        => Channel.CreateFromJson(await (await SendRequestAsync(HttpMethod.Delete, $"/channels/{channelId}", null, new(channelId), properties, cancellationToken: cancellationToken).ConfigureAwait(false)).ToObjectAsync(Serialization.Default.JsonChannel).ConfigureAwait(false), this);
+    [GenerateAlias([typeof(IChannel)], nameof(IChannel.Id), Cast = true)]
+    public async Task<IChannel> DeleteChannelAsync(ulong channelId, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
+        => IChannel.Create(await (await SendRequestAsync(HttpMethod.Delete, $"/channels/{channelId}", null, new(channelId), properties, cancellationToken: cancellationToken).ConfigureAwait(false)).ToObjectAsync(Serialization.Default.JsonChannel).ConfigureAwait(false), this);
 
     /// <summary>
     /// Retrieves an <see cref="IAsyncEnumerable{T}"/>, representing the messages of a specific channel.
@@ -81,7 +81,7 @@ public partial class RestClient
     /// <param name="channelId">The ID of the channel to retrieve messages from.</param>
     /// <param name="paginationProperties">Optional properties to customize result pagination, can be <see langword="null"/>.</param>
     /// <param name="properties">Optional properties to customize each request, can be <see langword="null"/>.</param>
-    [GenerateAlias([typeof(TextChannel)], nameof(TextChannel.Id))]
+    [GenerateAlias([typeof(IMessageableChannel)], nameof(IMessageableChannel.Id))]
     public IAsyncEnumerable<RestMessage> GetMessagesAsync(ulong channelId, PaginationProperties<ulong>? paginationProperties = null, RestRequestProperties? properties = null)
     {
         paginationProperties = PaginationProperties<ulong>.Prepare(paginationProperties, 0, long.MaxValue, PaginationDirection.Before, 100);
@@ -111,7 +111,7 @@ public partial class RestClient
     /// <param name="limit">The maximum number of messages to retrieve, or <see langword="null"/> to use the default.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(TextChannel)], nameof(TextChannel.Id))]
+    [GenerateAlias([typeof(IMessageableChannel)], nameof(IMessageableChannel.Id))]
     public async Task<IReadOnlyList<RestMessage>> GetMessagesAroundAsync(ulong channelId, ulong messageId, int? limit = null, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
         => (await (await SendRequestAsync(HttpMethod.Get, $"/channels/{channelId}/messages", $"?limit={limit.GetValueOrDefault(100)}&around={messageId}", new(channelId), properties, cancellationToken: cancellationToken).ConfigureAwait(false)).ToObjectAsync(Serialization.Default.JsonMessageArray).ConfigureAwait(false)).Select(m => new RestMessage(m, this)).ToArray();
 
@@ -361,7 +361,7 @@ public partial class RestClient
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
     /// <returns></returns>
-    [GenerateAlias([typeof(TextChannel)], nameof(TextChannel.Id))]
+    [GenerateAlias([typeof(IMessageableChannel)], nameof(IMessageableChannel.Id))]
     [GenerateAlias([typeof(RestMessage)], nameof(RestMessage.ChannelId), nameof(RestMessage.Id), TypeNameOverride = "Message")]
     public async Task<RestMessage> GetMessageAsync(ulong channelId, ulong messageId, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
         => new(await (await SendRequestAsync(HttpMethod.Get, $"/channels/{channelId}/messages/{messageId}", null, new(channelId), properties, cancellationToken: cancellationToken).ConfigureAwait(false)).ToObjectAsync(Serialization.Default.JsonMessage).ConfigureAwait(false), this);
@@ -373,7 +373,7 @@ public partial class RestClient
     /// <param name="message">The content and properties of the message to send.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(TextChannel)], nameof(TextChannel.Id))]
+    [GenerateAlias([typeof(IMessageableChannel)], nameof(IMessageableChannel.Id))]
     [GenerateAlias([typeof(RestMessage)], nameof(RestMessage.ChannelId), TypeNameOverride = "Message")]
     public async Task<RestMessage> SendMessageAsync(ulong channelId, MessageProperties message, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
     {
@@ -402,7 +402,7 @@ public partial class RestClient
     /// <param name="emoji">The emoji to use as the reaction.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(TextChannel)], nameof(TextChannel.Id))]
+    [GenerateAlias([typeof(IMessageableChannel)], nameof(IMessageableChannel.Id))]
     [GenerateAlias([typeof(RestMessage)], nameof(RestMessage.ChannelId), nameof(RestMessage.Id), TypeNameOverride = "Message")]
     public Task AddMessageReactionAsync(ulong channelId, ulong messageId, ReactionEmojiProperties emoji, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
         => SendRequestAsync(HttpMethod.Put, $"/channels/{channelId}/messages/{messageId}/reactions/{ReactionEmojiToString(emoji)}/@me", null, new(channelId), properties, cancellationToken: cancellationToken);
@@ -415,7 +415,7 @@ public partial class RestClient
     /// <param name="emoji">The emoji to remove as a reaction.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(TextChannel)], nameof(TextChannel.Id))]
+    [GenerateAlias([typeof(IMessageableChannel)], nameof(IMessageableChannel.Id))]
     [GenerateAlias([typeof(RestMessage)], nameof(RestMessage.ChannelId), nameof(RestMessage.Id), TypeNameOverride = "Message")]
     public Task DeleteCurrentUserMessageReactionAsync(ulong channelId, ulong messageId, ReactionEmojiProperties emoji, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
         => SendRequestAsync(HttpMethod.Delete, $"/channels/{channelId}/messages/{messageId}/reactions/{ReactionEmojiToString(emoji)}/@me", null, new(channelId), properties, cancellationToken: cancellationToken);
@@ -429,7 +429,7 @@ public partial class RestClient
     /// <param name="userId">The ID of the user whose reaction will be removed.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(TextChannel)], nameof(TextChannel.Id))]
+    [GenerateAlias([typeof(IMessageableChannel)], nameof(IMessageableChannel.Id))]
     [GenerateAlias([typeof(RestMessage)], nameof(RestMessage.ChannelId), nameof(RestMessage.Id), TypeNameOverride = "Message")]
     public Task DeleteUserMessageReactionAsync(ulong channelId, ulong messageId, ReactionEmojiProperties emoji, ulong userId, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
         => SendRequestAsync(HttpMethod.Delete, $"/channels/{channelId}/messages/{messageId}/reactions/{ReactionEmojiToString(emoji)}/{userId}", null, new(channelId), properties, cancellationToken: cancellationToken);
@@ -442,7 +442,7 @@ public partial class RestClient
     /// <param name="emoji">The emoji to filter reactions by.</param>
     /// <param name="paginationProperties">Pagination options for fetching users, or <see langword="null"/> to use defaults.</param>
     /// <param name="properties">Optional properties to customize each request, can be <see langword="null"/>.</param>
-    [GenerateAlias([typeof(TextChannel)], nameof(TextChannel.Id))]
+    [GenerateAlias([typeof(IMessageableChannel)], nameof(IMessageableChannel.Id))]
     [GenerateAlias([typeof(RestMessage)], nameof(RestMessage.ChannelId), nameof(RestMessage.Id), TypeNameOverride = "Message")]
     public IAsyncEnumerable<User> GetMessageReactionsAsync(ulong channelId, ulong messageId, ReactionEmojiProperties emoji, MessageReactionsPaginationProperties? paginationProperties = null, RestRequestProperties? properties = null)
     {
@@ -469,7 +469,7 @@ public partial class RestClient
     /// <param name="messageId">The ID of the message to clear reactions from.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(TextChannel)], nameof(TextChannel.Id))]
+    [GenerateAlias([typeof(IMessageableChannel)], nameof(IMessageableChannel.Id))]
     [GenerateAlias([typeof(RestMessage)], nameof(RestMessage.ChannelId), nameof(RestMessage.Id), TypeNameOverride = "Message")]
     public Task DeleteAllMessageReactionsAsync(ulong channelId, ulong messageId, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
         => SendRequestAsync(HttpMethod.Delete, $"/channels/{channelId}/messages/{messageId}/reactions", null, new(channelId), properties, cancellationToken: cancellationToken);
@@ -482,7 +482,7 @@ public partial class RestClient
     /// <param name="emoji">The emoji to remove from all users.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(TextChannel)], nameof(TextChannel.Id))]
+    [GenerateAlias([typeof(IMessageableChannel)], nameof(IMessageableChannel.Id))]
     [GenerateAlias([typeof(RestMessage)], nameof(RestMessage.ChannelId), nameof(RestMessage.Id), TypeNameOverride = "Message")]
     public Task DeleteAllMessageReactionsForEmojiAsync(ulong channelId, ulong messageId, ReactionEmojiProperties emoji, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
         => SendRequestAsync(HttpMethod.Delete, $"/channels/{channelId}/messages/{messageId}/reactions/{ReactionEmojiToString(emoji)}", null, new(channelId), properties, cancellationToken: cancellationToken);
@@ -501,7 +501,7 @@ public partial class RestClient
     /// <param name="action">An action that sets the new message properties.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(TextChannel)], nameof(TextChannel.Id))]
+    [GenerateAlias([typeof(IMessageableChannel)], nameof(IMessageableChannel.Id))]
     [GenerateAlias([typeof(RestMessage)], nameof(RestMessage.ChannelId), nameof(RestMessage.Id), TypeNameOverride = "Message")]
     public async Task<RestMessage> ModifyMessageAsync(ulong channelId, ulong messageId, Action<MessageOptions> action, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
     {
@@ -518,7 +518,7 @@ public partial class RestClient
     /// <param name="messageId">The ID of the message to delete.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(TextChannel)], nameof(TextChannel.Id))]
+    [GenerateAlias([typeof(IMessageableChannel)], nameof(IMessageableChannel.Id))]
     [GenerateAlias([typeof(RestMessage)], nameof(RestMessage.ChannelId), nameof(RestMessage.Id), TypeNameOverride = "Message")]
     public Task DeleteMessageAsync(ulong channelId, ulong messageId, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
         => SendRequestAsync(HttpMethod.Delete, $"/channels/{channelId}/messages/{messageId}", null, new(channelId), properties, cancellationToken: cancellationToken);
@@ -530,7 +530,7 @@ public partial class RestClient
     /// <param name="messageIds">The list of message IDs to delete.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(TextChannel)], nameof(TextChannel.Id))]
+    [GenerateAlias([typeof(IMessageableChannel)], nameof(IMessageableChannel.Id))]
     public async Task DeleteMessagesAsync(ulong channelId, IEnumerable<ulong> messageIds, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
     {
         var ids = ArrayPool<ulong>.Shared.Rent(100);
@@ -640,7 +640,7 @@ public partial class RestClient
     /// <param name="channelId">The ID of the channel to trigger typing in.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(TextChannel)], nameof(TextChannel.Id))]
+    [GenerateAlias([typeof(IMessageableChannel)], nameof(IMessageableChannel.Id))]
     public Task TriggerTypingAsync(ulong channelId, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
         => SendRequestAsync(HttpMethod.Post, $"/channels/{channelId}/typing", null, new(channelId), properties, cancellationToken: cancellationToken);
 
@@ -651,7 +651,7 @@ public partial class RestClient
     /// <param name="scopeProperties">Optional properties to customize the typing interval, can be <see langword="null"/>.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(TextChannel)], nameof(TextChannel.Id))]
+    [GenerateAlias([typeof(IMessageableChannel)], nameof(IMessageableChannel.Id))]
     public ValueTask<IDisposable> EnterTypingScopeAsync(ulong channelId, TypingScopeProperties? scopeProperties = null, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
     {
         AsyncTypingScope scope = new(this, channelId, scopeProperties, properties, cancellationToken);
@@ -665,7 +665,7 @@ public partial class RestClient
     /// <param name="channelId">The ID of the channel to type in.</param>
     /// <param name="scopeProperties">Optional properties to customize the typing interval, can be <see langword="null"/>.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
-    [GenerateAlias([typeof(TextChannel)], nameof(TextChannel.Id))]
+    [GenerateAlias([typeof(IMessageableChannel)], nameof(IMessageableChannel.Id))]
     public IDisposable EnterTypingScope(ulong channelId, TypingScopeProperties? scopeProperties = null, RestRequestProperties? properties = null)
     {
         return new TypingScope(this, channelId, scopeProperties, properties);
@@ -682,7 +682,7 @@ public partial class RestClient
     /// <param name="paginationProperties">Optional properties to customize result pagination, can be <see langword="null"/>.</param>
     /// <param name="properties">Optional properties to customize each request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(TextChannel)], nameof(TextChannel.Id), TypeNameOverride = "Channel")]
+    [GenerateAlias([typeof(IMessageableChannel)], nameof(IMessageableChannel.Id), TypeNameOverride = "Channel")]
     public IAsyncEnumerable<MessagePin> GetChannelPinsAsync(ulong channelId, PaginationProperties<DateTimeOffset>? paginationProperties = null, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
     {
         paginationProperties =
@@ -717,7 +717,7 @@ public partial class RestClient
     /// <param name="messageId">The ID of the message to pin.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(TextChannel)], nameof(TextChannel.Id))]
+    [GenerateAlias([typeof(IMessageableChannel)], nameof(IMessageableChannel.Id))]
     [GenerateAlias([typeof(RestMessage)], nameof(RestMessage.ChannelId), nameof(RestMessage.Id), TypeNameOverride = "Message")]
     public Task PinMessageAsync(ulong channelId, ulong messageId, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
         => SendRequestAsync(HttpMethod.Put, $"/channels/{channelId}/messages/pins/{messageId}", null, new(channelId), properties, cancellationToken: cancellationToken);
@@ -732,7 +732,7 @@ public partial class RestClient
     /// <param name="messageId">The ID of the message to unpin.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(TextChannel)], nameof(TextChannel.Id))]
+    [GenerateAlias([typeof(IMessageableChannel)], nameof(IMessageableChannel.Id))]
     [GenerateAlias([typeof(RestMessage)], nameof(RestMessage.ChannelId), nameof(RestMessage.Id), TypeNameOverride = "Message")]
     public Task UnpinMessageAsync(ulong channelId, ulong messageId, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
         => SendRequestAsync(HttpMethod.Delete, $"/channels/{channelId}/messages/pins/{messageId}", null, new(channelId), properties, cancellationToken: cancellationToken);
@@ -771,12 +771,12 @@ public partial class RestClient
     /// <param name="threadFromMessageProperties">The properties of the thread to create.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(TextGuildChannel)], nameof(TextGuildChannel.Id))]
+    [GenerateAlias([typeof(IMaybeObfuscatedTextGuildChannel)], nameof(IMaybeObfuscatedTextGuildChannel.Id))]
     [GenerateAlias([typeof(RestMessage)], nameof(RestMessage.ChannelId), nameof(RestMessage.Id), TypeNameOverride = "Message")]
-    public async Task<GuildThread> CreateGuildThreadAsync(ulong channelId, ulong messageId, GuildThreadFromMessageProperties threadFromMessageProperties, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
+    public async Task<IGuildThread> CreateGuildThreadAsync(ulong channelId, ulong messageId, GuildThreadFromMessageProperties threadFromMessageProperties, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
     {
         using (HttpContent content = new JsonContent<GuildThreadFromMessageProperties>(threadFromMessageProperties, Serialization.Default.GuildThreadFromMessageProperties))
-            return GuildThread.CreateFromJson(await (await SendRequestAsync(HttpMethod.Post, content, $"/channels/{channelId}/messages/{messageId}/threads", null, new(channelId), properties, cancellationToken: cancellationToken).ConfigureAwait(false)).ToObjectAsync(Serialization.Default.JsonChannel).ConfigureAwait(false), this);
+            return IGuildThread.Create(await (await SendRequestAsync(HttpMethod.Post, content, $"/channels/{channelId}/messages/{messageId}/threads", null, new(channelId), properties, cancellationToken: cancellationToken).ConfigureAwait(false)).ToObjectAsync(Serialization.Default.JsonChannel).ConfigureAwait(false), this);
     }
 
     /// <summary>
@@ -786,11 +786,11 @@ public partial class RestClient
     /// <param name="threadProperties">The properties of the thread to create.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(TextGuildChannel)], nameof(TextGuildChannel.Id))]
-    public async Task<GuildThread> CreateGuildThreadAsync(ulong channelId, GuildThreadProperties threadProperties, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
+    [GenerateAlias([typeof(IMaybeObfuscatedTextGuildChannel)], nameof(IMaybeObfuscatedTextGuildChannel.Id))]
+    public async Task<IGuildThread> CreateGuildThreadAsync(ulong channelId, GuildThreadProperties threadProperties, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
     {
         using (HttpContent content = new JsonContent<GuildThreadProperties>(threadProperties, Serialization.Default.GuildThreadProperties))
-            return GuildThread.CreateFromJson(await (await SendRequestAsync(HttpMethod.Post, content, $"/channels/{channelId}/threads", null, new(channelId), properties, cancellationToken: cancellationToken).ConfigureAwait(false)).ToObjectAsync(Serialization.Default.JsonChannel).ConfigureAwait(false), this);
+            return IGuildThread.Create(await (await SendRequestAsync(HttpMethod.Post, content, $"/channels/{channelId}/threads", null, new(channelId), properties, cancellationToken: cancellationToken).ConfigureAwait(false)).ToObjectAsync(Serialization.Default.JsonChannel).ConfigureAwait(false), this);
     }
 
     /// <summary>
@@ -801,10 +801,10 @@ public partial class RestClient
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
     [GenerateAlias([typeof(ForumGuildChannel)], nameof(ForumGuildChannel.Id))]
-    public async Task<ForumGuildThread> CreateForumGuildThreadAsync(ulong channelId, ForumGuildThreadProperties threadProperties, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
+    public async Task<PublicGuildThread> CreateForumGuildThreadAsync(ulong channelId, ForumGuildThreadProperties threadProperties, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
     {
         using (HttpContent content = threadProperties.Serialize())
-            return new ForumGuildThread(await (await SendRequestAsync(HttpMethod.Post, content, $"/channels/{channelId}/threads", null, new(channelId), properties, cancellationToken: cancellationToken).ConfigureAwait(false)).ToObjectAsync(Serialization.Default.JsonChannel).ConfigureAwait(false), this);
+            return new PublicGuildThread(await (await SendRequestAsync(HttpMethod.Post, content, $"/channels/{channelId}/threads", null, new(channelId), properties, cancellationToken: cancellationToken).ConfigureAwait(false)).ToObjectAsync(Serialization.Default.JsonChannel).ConfigureAwait(false), this);
     }
 
     /// <summary>
@@ -813,7 +813,7 @@ public partial class RestClient
     /// <param name="threadId">The ID of the thread to join.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(GuildThread)], nameof(GuildThread.Id))]
+    [GenerateAlias([typeof(IGuildThread)], nameof(IGuildThread.Id))]
     public Task JoinGuildThreadAsync(ulong threadId, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
         => SendRequestAsync(HttpMethod.Put, $"/channels/{threadId}/thread-members/@me", null, new(threadId), properties, cancellationToken: cancellationToken);
 
@@ -824,7 +824,7 @@ public partial class RestClient
     /// <param name="userId">The ID of the user to add to the thread.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(GuildThread)], nameof(GuildThread.Id))]
+    [GenerateAlias([typeof(IGuildThread)], nameof(IGuildThread.Id))]
     public Task AddGuildThreadUserAsync(ulong threadId, ulong userId, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
         => SendRequestAsync(HttpMethod.Put, $"/channels/{threadId}/thread-members/{userId}", null, new(threadId), properties, cancellationToken: cancellationToken);
 
@@ -834,7 +834,7 @@ public partial class RestClient
     /// <param name="threadId">The ID of the thread to leave.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(GuildThread)], nameof(GuildThread.Id))]
+    [GenerateAlias([typeof(IGuildThread)], nameof(IGuildThread.Id))]
     public Task LeaveGuildThreadAsync(ulong threadId, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
         => SendRequestAsync(HttpMethod.Delete, $"/channels/{threadId}/thread-members/@me", null, new(threadId), properties, cancellationToken: cancellationToken);
 
@@ -845,7 +845,7 @@ public partial class RestClient
     /// <param name="userId">The ID of the user to remove from the thread.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(GuildThread)], nameof(GuildThread.Id))]
+    [GenerateAlias([typeof(IGuildThread)], nameof(IGuildThread.Id))]
     [GenerateAlias([typeof(GuildThreadUser)], nameof(GuildThreadUser.ThreadId), nameof(GuildThreadUser.Id))]
     public Task DeleteGuildThreadUserAsync(ulong threadId, ulong userId, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
         => SendRequestAsync(HttpMethod.Delete, $"/channels/{threadId}/thread-members/{userId}", null, new(threadId), properties, cancellationToken: cancellationToken);
@@ -858,7 +858,7 @@ public partial class RestClient
     /// <param name="withGuildUser">Whether to include full guild member info in the response.</param>
     /// <param name="properties">Optional properties to customize the request, can be <see langword="null"/>.</param>
     /// <param name="cancellationToken">A token that can be used to cancel the operation before it completes.</param>
-    [GenerateAlias([typeof(GuildThread)], nameof(GuildThread.Id))]
+    [GenerateAlias([typeof(IGuildThread)], nameof(IGuildThread.Id))]
     public async Task<ThreadUser> GetGuildThreadUserAsync(ulong threadId, ulong userId, bool withGuildUser = false, RestRequestProperties? properties = null, CancellationToken cancellationToken = default)
     {
         var user = await (await SendRequestAsync(HttpMethod.Get, $"/channels/{threadId}/thread-members/{userId}", $"?with_member={withGuildUser}", new(threadId), properties, cancellationToken: cancellationToken).ConfigureAwait(false)).ToObjectAsync(Serialization.Default.JsonThreadUser).ConfigureAwait(false);
@@ -871,7 +871,7 @@ public partial class RestClient
     /// <param name="threadId">The ID of the thread.</param>
     /// <param name="paginationProperties">Pagination options for fetching users, or <see langword="null"/> to use defaults.</param>
     /// <param name="properties">Optional properties to customize each request, can be <see langword="null"/>.</param>
-    [GenerateAlias([typeof(GuildThread)], nameof(GuildThread.Id))]
+    [GenerateAlias([typeof(IGuildThread)], nameof(IGuildThread.Id))]
     public IAsyncEnumerable<ThreadUser> GetGuildThreadUsersAsync(ulong threadId, OptionalGuildUsersPaginationProperties? paginationProperties = null, RestRequestProperties? properties = null)
     {
         paginationProperties = PaginationProperties<ulong>.PrepareWithDirectionValidation(paginationProperties, PaginationDirection.After, 100);
@@ -898,12 +898,12 @@ public partial class RestClient
     /// <param name="channelId">The ID of the text channel.</param>
     /// <param name="paginationProperties">Pagination options for archived threads, or <see langword="null"/> to use defaults.</param>
     /// <param name="properties">Optional properties to customize each request, can be <see langword="null"/>.</param>
-    [GenerateAlias([typeof(TextGuildChannel)], nameof(TextGuildChannel.Id))]
-    public IAsyncEnumerable<GuildThread> GetPublicArchivedGuildThreadsAsync(ulong channelId, PaginationProperties<DateTimeOffset>? paginationProperties = null, RestRequestProperties? properties = null)
+    [GenerateAlias([typeof(IMaybeObfuscatedTextGuildChannel)], nameof(IMaybeObfuscatedTextGuildChannel.Id))]
+    public IAsyncEnumerable<IGuildThread> GetPublicArchivedGuildThreadsAsync(ulong channelId, PaginationProperties<DateTimeOffset>? paginationProperties = null, RestRequestProperties? properties = null)
     {
         paginationProperties = PaginationProperties<DateTimeOffset>.PrepareWithDirectionValidation(paginationProperties, PaginationDirection.Before, 100);
 
-        return new OptimizedQueryPaginationAsyncEnumerable<GuildThread, DateTimeOffset>(
+        return new OptimizedQueryPaginationAsyncEnumerable<IGuildThread, DateTimeOffset>(
             this,
             paginationProperties,
             async s =>
@@ -925,12 +925,12 @@ public partial class RestClient
     /// <param name="channelId">The ID of the text channel.</param>
     /// <param name="paginationProperties">Pagination options for archived threads, or <see langword="null"/> to use defaults.</param>
     /// <param name="properties">Optional properties to customize each request, can be <see langword="null"/>.</param>
-    [GenerateAlias([typeof(TextGuildChannel)], nameof(TextGuildChannel.Id))]
-    public IAsyncEnumerable<GuildThread> GetPrivateArchivedGuildThreadsAsync(ulong channelId, PaginationProperties<DateTimeOffset>? paginationProperties = null, RestRequestProperties? properties = null)
+    [GenerateAlias([typeof(IMaybeObfuscatedTextGuildChannel)], nameof(IMaybeObfuscatedTextGuildChannel.Id))]
+    public IAsyncEnumerable<IGuildThread> GetPrivateArchivedGuildThreadsAsync(ulong channelId, PaginationProperties<DateTimeOffset>? paginationProperties = null, RestRequestProperties? properties = null)
     {
         paginationProperties = PaginationProperties<DateTimeOffset>.PrepareWithDirectionValidation(paginationProperties, PaginationDirection.Before, 100);
 
-        return new OptimizedQueryPaginationAsyncEnumerable<GuildThread, DateTimeOffset>(
+        return new OptimizedQueryPaginationAsyncEnumerable<IGuildThread, DateTimeOffset>(
             this,
             paginationProperties,
             async s =>
@@ -952,12 +952,12 @@ public partial class RestClient
     /// <param name="channelId">The ID of the text channel.</param>
     /// <param name="paginationProperties">Pagination options for archived threads, or <see langword="null"/> to use defaults.</param>
     /// <param name="properties">Optional properties to customize each request, can be <see langword="null"/>.</param>
-    [GenerateAlias([typeof(TextGuildChannel)], nameof(TextGuildChannel.Id))]
-    public IAsyncEnumerable<GuildThread> GetJoinedPrivateArchivedGuildThreadsAsync(ulong channelId, PaginationProperties<ulong>? paginationProperties = null, RestRequestProperties? properties = null)
+    [GenerateAlias([typeof(IMaybeObfuscatedTextGuildChannel)], nameof(IMaybeObfuscatedTextGuildChannel.Id))]
+    public IAsyncEnumerable<IGuildThread> GetJoinedPrivateArchivedGuildThreadsAsync(ulong channelId, PaginationProperties<ulong>? paginationProperties = null, RestRequestProperties? properties = null)
     {
         paginationProperties = PaginationProperties<ulong>.PrepareWithDirectionValidation(paginationProperties, PaginationDirection.Before, 100);
 
-        return new OptimizedQueryPaginationAsyncEnumerable<GuildThread, ulong>(
+        return new OptimizedQueryPaginationAsyncEnumerable<IGuildThread, ulong>(
             this,
             paginationProperties,
             async s =>

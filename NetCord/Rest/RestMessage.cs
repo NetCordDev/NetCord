@@ -29,7 +29,7 @@ public partial class RestMessage(JsonMessage jsonModel, RestClient client) : Cli
             return new GuildUser(guildUser, jsonModel.GuildId.GetValueOrDefault(), client);
         }
 
-        return new(jsonModel.Author!, client);
+        return new(jsonModel.Author, client);
     }
 
     /// <summary>
@@ -152,7 +152,7 @@ public partial class RestMessage(JsonMessage jsonModel, RestClient client) : Cli
     /// </summary>
     public IReadOnlyList<MessageSnapshot>? MessageSnapshots { get; } = CreateMessageSnapshots(jsonModel, client);
 
-    private static IReadOnlyList<MessageSnapshot>? CreateMessageSnapshots(JsonMessage jsonModel, RestClient client)
+    private static MessageSnapshot[]? CreateMessageSnapshots(JsonMessage jsonModel, RestClient client)
     {
         if (jsonModel.MessageReference is not { } messageReference)
             return null;
@@ -184,7 +184,7 @@ public partial class RestMessage(JsonMessage jsonModel, RestClient client) : Cli
     /// <summary>
     /// The <see cref="GuildThread"/> that was started from this message, if any.
     /// </summary>
-    public GuildThread? StartedThread { get; } = jsonModel.StartedThread is { } startedThread ? GuildThread.CreateFromJson(startedThread, client) : null;
+    public IGuildThread? StartedThread { get; } = jsonModel.StartedThread is { } startedThread ? IGuildThread.Create(startedThread, client) : null;
 
     /// <summary>
     /// A list of <see cref="IMessageChildComponent"/> objects, contains components like <see cref="ButtonComponent"/>s, <see cref="ActionRowComponent"/>s, or other interactive components if any are present.
@@ -200,7 +200,7 @@ public partial class RestMessage(JsonMessage jsonModel, RestClient client) : Cli
     /// A generally increasing integer (there may be gaps or duplicates) that represents the approximate position of the message in a <see cref="GuildThread"/>.
     /// </summary>
     /// <remarks>
-    /// It can be used to estimate the relative position of the message in a thread in tandem with the <see cref="GuildThread.TotalMessageSent"/> property of the parent thread.
+    /// It can be used to estimate the relative position of the message in a thread in tandem with the <see cref="IGuildThread.TotalMessageSent"/> property of the parent thread.
     /// </remarks>
     public int? Position { get; } = jsonModel.Position;
 

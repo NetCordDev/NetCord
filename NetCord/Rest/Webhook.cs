@@ -75,7 +75,7 @@ public partial class Webhook(JsonWebhook jsonModel, RestClient client) : ClientE
     /// This property is <see langword="null"/> if <see cref="Type"/> is not <see cref="WebhookType.ChannelFollower"/>,
     /// or if the <see cref="Creator"/> has lost access to the guild where the <see cref="Channel"/> resides.
     /// </remarks>
-    public Channel? Channel { get; } = jsonModel.Channel is { } channel ? Channel.CreateFromJson(channel, client) : null;
+    public IChannel? Channel { get; } = jsonModel.Channel is { } channel ? IChannel.Create(channel, client) : null;
 
     /// <summary>
     /// The URL used for executing the webhook.

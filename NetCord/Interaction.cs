@@ -14,7 +14,7 @@ public abstract partial class Interaction(JsonInteraction jsonModel, Guild? guil
 
     public Guild? Guild { get; } = guild;
 
-    public TextChannel Channel { get; } = TextChannel.CreateFromJson(jsonModel.Channel!, client);
+    public IMessageChannel Channel { get; } = IMessageChannel.Create(jsonModel.Channel!, client);
 
     public User User { get; } = jsonModel.GuildId is { } guildId ? new GuildInteractionUser(jsonModel.GuildUser!, guildId, client) : new User(jsonModel.User!, client);
 

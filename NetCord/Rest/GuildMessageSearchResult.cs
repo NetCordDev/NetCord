@@ -56,7 +56,7 @@ public class GuildMessagesSearchResultData(JsonGuildMessagesSearchResult jsonMod
     /// <summary>
     /// The threads associated with the search results.
     /// </summary>
-    public IReadOnlyList<GuildThread> Threads { get; } = [.. jsonModel.Threads.SelectOrEmpty(t => GuildThread.CreateFromJson(t, client))];
+    public IReadOnlyList<IGuildThread> Threads { get; } = [.. jsonModel.Threads.SelectOrEmpty(t => IGuildThread.Create(t, client))];
 
     /// <summary>
     /// The thread users associated with the search results.
