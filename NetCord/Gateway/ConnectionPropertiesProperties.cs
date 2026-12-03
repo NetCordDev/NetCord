@@ -26,6 +26,13 @@ public partial class ConnectionPropertiesProperties
         Device = "NetCord",
     };
 
+    public static ConnectionPropertiesProperties VR => new()
+    {
+        Os = "linux",
+        Browser = "Discord VR",
+        Device = "NetCord"
+    };
+
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     [JsonPropertyName("os")]
     public string? Os { get; set; }

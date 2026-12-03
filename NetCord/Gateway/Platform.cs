@@ -13,4 +13,7 @@ public enum Platform : sbyte
 
     [JsonPropertyName("web")]
     Web,
+
+    [JsonPropertyName("vr")]
+    VR,
 }
