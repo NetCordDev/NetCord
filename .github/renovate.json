@@ -7,7 +7,9 @@
     "helpers:pinGitHubActionDigests",
     "abandonments:recommended"
   ],
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "rebaseWhen": "conflicted",
   "nix": {
     "enabled": true,
@@ -21,39 +23,81 @@
   "packageRules": [
     {
       "description": "Group all non-major NuGet updates into one PR",
-      "matchManagers": [ "nuget" ],
-      "matchUpdateTypes": [ "minor", "patch", "pin", "digest" ],
+      "matchManagers": [
+        "nuget"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "digest"
+      ],
       "groupName": "NuGet non-major",
       "matchPackageNames": [
-        "!dotnet-sdk"
+        "!dotnet-sdk",
+        "!Microsoft.CodeAnalysis*"
       ]
     },
     {
       "description": ".NET SDK update",
-      "matchManagers": [ "nuget" ],
-      "matchPackageNames": [ "dotnet-sdk" ],
+      "matchManagers": [
+        "nuget"
+      ],
+      "matchPackageNames": [
+        "dotnet-sdk"
+      ],
       "groupName": "dotnet-sdk",
       "dependencyDashboardApproval": true
     },
     {
+      "description": "Roslyn update",
+      "matchManagers": [
+        "nuget"
+      ],
+      "matchPackageNames": [
+        "Microsoft.CodeAnalysis*"
+      ],
+      "groupName": "Microsoft.CodeAnalysis",
+    },
+    {
       "description": "Nixpkgs update",
-      "matchManagers": [ "nix" ],
-      "matchUpdateTypes": [ "lockFileMaintenance" ],
-      "schedule": [ "at any time" ],
+      "matchManagers": [
+        "nix"
+      ],
+      "matchUpdateTypes": [
+        "lockFileMaintenance"
+      ],
+      "schedule": [
+        "at any time"
+      ],
       "recreateWhen": "auto",
       "groupName": "nixpkgs",
       "dependencyDashboardApproval": true
     },
     {
       "description": "Group all non-major npm updates into one PR",
-      "matchManagers": [ "npm" ],
-      "matchUpdateTypes": [ "minor", "patch", "pin", "digest" ],
+      "matchManagers": [
+        "npm"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "digest"
+      ],
       "groupName": "npm non-major"
     },
     {
       "description": "Group non-major GitHub Actions updates",
-      "matchManagers": [ "github-actions" ],
-      "matchUpdateTypes": [ "minor", "patch", "pin", "digest" ],
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "digest"
+      ],
       "groupName": "GitHub Actions non-major"
     }
   ]
