@@ -7,7 +7,9 @@
     "helpers:pinGitHubActionDigests",
     "abandonments:recommended"
   ],
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "rebaseWhen": "conflicted",
   "nix": {
     "enabled": true,
