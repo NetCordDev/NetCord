@@ -21,7 +21,7 @@ public class InteractionResolvedData
     /// <summary>
     /// A list of channel objects, mapped to their IDs.
     /// </summary>
-    public IReadOnlyDictionary<ulong, Channel>? Channels { get; }
+    public IReadOnlyDictionary<ulong, IChannel>? Channels { get; }
 
     /// <summary>
     /// A list of message objects, mapped to their IDs.
@@ -60,12 +60,12 @@ public class InteractionResolvedData
             Roles = roles.ToDictionary(r => r.Key, r => new Role(r.Value, guildId.GetValueOrDefault(), client));
 
         if (jsonModel.Channels is { } channels)
-            Channels = channels.ToDictionary(c => c.Key, c => Channel.CreateFromJson(c.Value, client));
+            Channels = channels.ToDictionary(c => c.Key, c => IChannel.Create(c.Value, client));
 
         if (jsonModel.Messages is { } messages)
             Messages = messages.ToDictionary(m => m.Key, m => new RestMessage(m.Value, client));
 
         if (jsonModel.Attachments is { } attachments)
-            Attachments = attachments.ToDictionary(c => c.Key, c => Attachment.CreateFromJson(c.Value, client));
+            Attachments = attachments.ToDictionary(c => c.Key, c => Attachment.Create(c.Value, client));
     }
 }

@@ -11,15 +11,15 @@ public class ChannelTypeReader<TContext> : CommandTypeParser<TContext> where TCo
         {
             var channel = context.Message.Channel;
             if (channel is not null)
-                return new(GetChannel<TextChannel>(channel, input.Span));
+                return new(GetChannel<IChannel>(channel, input.Span));
         }
         else
-            return new(GetGuildChannel<Channel>(guild, input.Span));
+            return new(GetGuildChannel<IChannel>(guild, input.Span));
 
         return new(CommandTypeParserResult.Fail("The channel was not found."));
     }
 
-    protected CommandTypeParserResult GetChannel<T>(TextChannel channel, ReadOnlySpan<char> input)
+    protected CommandTypeParserResult GetChannel<T>(IMessageableChannel channel, ReadOnlySpan<char> input)
     {
         if (Mention.TryParseChannel(input, out var id))
         {
@@ -65,7 +65,7 @@ public class ChannelTypeReader<TContext> : CommandTypeParser<TContext> where TCo
         // by name
         if (input.Length <= 100)
         {
-            using var enumerator = channels.Values.Concat((IEnumerable<INamedChannel>)threads.Values).GetEnumerator();
+            using var enumerator = channels.Values.OfType<INamedChannel>().Concat((IEnumerable<INamedChannel>)threads.Values).GetEnumerator();
             while (enumerator.MoveNext())
             {
                 var current = enumerator.Current;
