@@ -102,16 +102,31 @@ public partial class VoiceClient
             return _decryptors.TryGetValue(ssrc, out var decryptor) ? new(decryptor) : null;
         }
 
+        [SkipLocalsInit]
+        public void OnClientConnect(ulong[] userIds)
+        {
+            Span<byte> userId = stackalloc byte[MaxSnowflakeCStringSize];
+
+            int length = userIds.Length;
+            for (int i = 0; i < length; i++)
+                SessionAddRecognizedUser(_session, SnowflakeToCString(userIds[i], userId));
+        }
+
         public void OnSpeaking(ulong userId, uint ssrc)
         {
             SetupKeyRatchetForUser(userId, ssrc, _latestPreparedTransitionVersion);
         }
 
+        [SkipLocalsInit]
         public void OnClientDisconnect(ulong userId)
         {
             if (_client.Cache.UserSsrcs.TryGetValue(userId, out var ssrc)
                 && _decryptors.TryRemove(ssrc, out var decryptor))
                 decryptor.Dispose();
+
+            Span<byte> stringUserId = stackalloc byte[MaxSnowflakeCStringSize];
+            stringUserId = SnowflakeToCString(userId, stringUserId);
+            SessionRemoveRecognizedUser(_session, stringUserId);
         }
 
         public ValueTask OnSessionDescriptionAsync(ConnectionState connectionState, ushort protocolVersion)
@@ -122,11 +137,9 @@ public partial class VoiceClient
         public ValueTask OnPrepareTransitionAsync(ConnectionState connectionState, ushort transitionId, ushort protocolVersion)
         {
             PrepareRatchets(transitionId, protocolVersion);
+
             if (transitionId is not InitTransitionId)
-            {
-                SetDecryptorsPassthroughMode(protocolVersion is DisabledVersion);
                 return SendTransitionReadyAsync(connectionState, transitionId);
-            }
 
             return default;
         }
@@ -154,13 +167,9 @@ public partial class VoiceClient
 
         public ValueTask OnMlsProposalsAsync(ConnectionState connectionState, ReadOnlySpan<byte> proposals)
         {
-            var recognizedUserIds = GetRecognizedUserIds(out var buffer);
-
-            SessionProcessProposals(_session, proposals, (nuint)proposals.Length, recognizedUserIds, (nuint)recognizedUserIds.Length, out var commitWelcome, out var commitWelcomeLength);
+            SessionProcessProposals(_session, proposals, (nuint)proposals.Length, out var commitWelcome, out var commitWelcomeLength);
             using (commitWelcome)
             {
-                FreeRecognizedUserIdsBuffer(buffer);
-
                 if (!commitWelcome.IsInvalid)
                     return SendMlsCommitWelcomeAsync(connectionState, commitWelcome.AsSpan((int)commitWelcomeLength));
 
@@ -196,11 +205,7 @@ public partial class VoiceClient
 
         public ValueTask OnMlsWelcomeAsync(ConnectionState connectionState, ushort transitionId, ReadOnlySpan<byte> welcome)
         {
-            var recognizedUserIds = GetRecognizedUserIds(out var buffer);
-
-            using var welcomeResult = SessionProcessWelcome(_session, welcome, (nuint)welcome.Length, recognizedUserIds, (nuint)recognizedUserIds.Length);
-
-            FreeRecognizedUserIdsBuffer(buffer);
+            using var welcomeResult = SessionProcessWelcome(_session, welcome, (nuint)welcome.Length);
 
             return ContinueAsync(connectionState, this, transitionId, welcomeResult.IsInvalid);
 
@@ -219,49 +224,6 @@ public partial class VoiceClient
                     await session.SendMlsKeyPackageAsync(connectionState).ConfigureAwait(false);
                 }
             }
-        }
-
-        private void SetDecryptorsPassthroughMode(bool passthroughMode)
-        {
-            foreach (var decryptor in _decryptors.Values)
-                DecryptorTransitionToPassthroughMode(decryptor, passthroughMode);
-        }
-
-        private unsafe ReadOnlySpan<nint> GetRecognizedUserIds(out nint[] pointers)
-        {
-            var users = _client.Cache.Users;
-
-            int count = users.Count + 1;
-
-            pointers = ArrayPool<nint>.Shared.Rent(count);
-
-            var buffer = (byte*)NativeMemory.Alloc((nuint)(count * MaxSnowflakeCStringSize));
-
-            var result = pointers.AsSpan(0, count);
-
-            int i = 0;
-            int written = 0;
-            foreach (var userId in users)
-                AddUserId(ref result[i++], ref written, buffer, userId);
-
-            AddUserId(ref result[i], ref written, buffer, _client.UserId);
-
-            return result;
-
-            static void AddUserId(ref nint pointer, ref int written, byte* buffer, ulong userId)
-            {
-                var start = buffer + written;
-                var writtenSpan = SnowflakeToCString(userId, new(start, MaxSnowflakeCStringSize));
-                pointer = (nint)start;
-                written += writtenSpan.Length;
-            }
-        }
-
-        private static unsafe void FreeRecognizedUserIdsBuffer(nint[] recognizedUserIds)
-        {
-            var buffer = (byte*)recognizedUserIds[0];
-            NativeMemory.Free(buffer);
-            ArrayPool<nint>.Shared.Return(recognizedUserIds);
         }
 
         private ValueTask HandleInitAsync(ConnectionState connectionState, ushort protocolVersion)
@@ -307,12 +269,8 @@ public partial class VoiceClient
         {
             using var keyRatchet = GetUserKeyRatchet(userId, protocolVersion);
 
-            var decryptor = _decryptors.GetOrAdd(ssrc, ssrc =>
-            {
-                var decryptor = DecryptorCreate();
-                DecryptorTransitionToPassthroughMode(decryptor, protocolVersion is DisabledVersion);
-                return decryptor;
-            });
+            var decryptor = _decryptors.GetOrAdd(ssrc, ssrc => DecryptorCreate());
+            DecryptorTransitionToPassthroughMode(decryptor, protocolVersion is DisabledVersion);
 
             if (keyRatchet is not null)
                 DecryptorTransitionToKeyRatchet(decryptor, keyRatchet);

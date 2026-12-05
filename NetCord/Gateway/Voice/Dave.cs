@@ -189,14 +189,20 @@ internal static unsafe partial class Dave
     [LibraryImport(DllName, EntryPoint = "daveSessionSetExternalSender")]
     public static partial void SessionSetExternalSender(SessionHandle session, ReadOnlySpan<byte> externalSender, nuint length);
 
+    [LibraryImport(DllName, EntryPoint = "daveSessionAddRecognizedUser")]
+    public static partial void SessionAddRecognizedUser(SessionHandle session, ReadOnlySpan<byte> userId);
+
+    [LibraryImport(DllName, EntryPoint = "daveSessionRemoveRecognizedUser")]
+    public static partial void SessionRemoveRecognizedUser(SessionHandle session, ReadOnlySpan<byte> userId);
+
     [LibraryImport(DllName, EntryPoint = "daveSessionProcessProposals")]
-    public static partial void SessionProcessProposals(SessionHandle session, ReadOnlySpan<byte> proposals, nuint length, ReadOnlySpan<nint> recognizedUserIds, nuint recognizedUserIdsLength, out BufferHandle<byte> commitWelcomeBytes, out nuint commitWelcomeBytesLength);
+    public static partial void SessionProcessProposals(SessionHandle session, ReadOnlySpan<byte> proposals, nuint length, out BufferHandle<byte> commitWelcomeBytes, out nuint commitWelcomeBytesLength);
 
     [LibraryImport(DllName, EntryPoint = "daveSessionProcessCommit")]
     public static partial CommitResultHandle SessionProcessCommit(SessionHandle session, ReadOnlySpan<byte> commit, nuint length);
 
     [LibraryImport(DllName, EntryPoint = "daveSessionProcessWelcome")]
-    public static partial WelcomeResultHandle SessionProcessWelcome(SessionHandle session, ReadOnlySpan<byte> welcome, nuint length, ReadOnlySpan<nint> recognizedUserIds, nuint recognizedUserIdsLength);
+    public static partial WelcomeResultHandle SessionProcessWelcome(SessionHandle session, ReadOnlySpan<byte> welcome, nuint length);
 
     [LibraryImport(DllName, EntryPoint = "daveSessionGetMarshalledKeyPackage")]
     public static partial void SessionGetMarshalledKeyPackage(SessionHandle session, out BufferHandle<byte> keyPackage, out nuint length);

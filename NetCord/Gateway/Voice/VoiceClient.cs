@@ -495,6 +495,10 @@ public sealed partial class VoiceClient : WebSocketClient
                     Log<object?>(LogLevel.Debug, null, null, static (s, e) => "Client connect received.");
 
                     var json = message.Data.GetValueOrDefault().ToObject(Serialization.Default.JsonClientConnect);
+
+                    if (_udpState is { DaveSession: var session })
+                        session.OnClientConnect(json.UserIds);
+
                     await InvokeEventAsync(_userConnect, this, json, static json => new UserConnectEventArgs(json.UserIds), static (client, json) => client.Cache = client.Cache.CacheUsers(json.UserIds)).ConfigureAwait(false);
                 }
                 break;
