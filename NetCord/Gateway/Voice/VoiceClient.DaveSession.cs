@@ -102,6 +102,7 @@ public partial class VoiceClient
             return _decryptors.TryGetValue(ssrc, out var decryptor) ? new(decryptor) : null;
         }
 
+        [SkipLocalsInit]
         public void OnClientConnect(ulong[] userIds)
         {
             Span<byte> userId = stackalloc byte[MaxSnowflakeCStringSize];
@@ -116,6 +117,7 @@ public partial class VoiceClient
             SetupKeyRatchetForUser(userId, ssrc, _latestPreparedTransitionVersion);
         }
 
+        [SkipLocalsInit]
         public void OnClientDisconnect(ulong userId)
         {
             if (_client.Cache.UserSsrcs.TryGetValue(userId, out var ssrc)
@@ -135,11 +137,9 @@ public partial class VoiceClient
         public ValueTask OnPrepareTransitionAsync(ConnectionState connectionState, ushort transitionId, ushort protocolVersion)
         {
             PrepareRatchets(transitionId, protocolVersion);
+
             if (transitionId is not InitTransitionId)
-            {
-                SetDecryptorsPassthroughMode(protocolVersion is DisabledVersion);
                 return SendTransitionReadyAsync(connectionState, transitionId);
-            }
 
             return default;
         }
@@ -224,12 +224,6 @@ public partial class VoiceClient
                     await session.SendMlsKeyPackageAsync(connectionState).ConfigureAwait(false);
                 }
             }
-        }
-
-        private void SetDecryptorsPassthroughMode(bool passthroughMode)
-        {
-            foreach (var decryptor in _decryptors.Values)
-                DecryptorTransitionToPassthroughMode(decryptor, passthroughMode);
         }
 
         private ValueTask HandleInitAsync(ConnectionState connectionState, ushort protocolVersion)
