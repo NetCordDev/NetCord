@@ -806,6 +806,11 @@ public sealed partial class GatewayClient : WebSocketClient, IEntity
     /// </summary>
     public partial event Func<UnknownEventEventArgs, ValueTask>? UnknownEvent;
 
+    /// <summary>
+    /// Raised for every <see cref="GatewayOpcode.Dispatch"/> received from the Gateway, including unknown events.
+    /// </summary>
+    public partial event Func<JsonGatewayMessage, ValueTask>? Dispatch;
+
     #endregion
 
     /// <summary>
@@ -1002,6 +1007,8 @@ public sealed partial class GatewayClient : WebSocketClient, IEntity
                     return $"'{s.Event}' event received.";
                 });
 
+                var dispatchTask = InvokeEventAsync(_dispatch, message, static data => data);
+
                 try
                 {
                     await ProcessEventAsync(state, connectionState, message, messageData).ConfigureAwait(false);
@@ -1013,6 +1020,8 @@ public sealed partial class GatewayClient : WebSocketClient, IEntity
                         return $"An error occurred while processing '{s.Event}' event.{Environment.NewLine}{e}";
                     });
                 }
+
+                await dispatchTask.ConfigureAwait(false);
                 break;
             case GatewayOpcode.Heartbeat:
                 RecordMessageReceived(nameof(GatewayOpcode.Heartbeat), null, messageData);

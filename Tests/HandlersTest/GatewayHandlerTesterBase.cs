@@ -1,31 +1,16 @@
-using NetCord.Gateway.WebSockets;
-
-using System.Text.Json.Serialization;
-using NetCord.Gateway;
 using System.Text.Json;
-using NetCord.Gateway.JsonModels.EventArgs;
-using NetCord.JsonModels;
+
 using NetCord;
+using NetCord.Gateway;
+using NetCord.Gateway.JsonModels;
+using NetCord.Gateway.JsonModels.EventArgs;
+using NetCord.Gateway.WebSockets;
+using NetCord.JsonModels;
 
 namespace HandlersTest;
 
 public abstract class GatewayHandlerTesterBase
 {
-    protected class JsonGatewayMessage
-    {
-        [JsonPropertyName("op")]
-        public GatewayOpcode Opcode { get; set; }
-
-        [JsonPropertyName("d")]
-        public JsonElement? Data { get; set; }
-
-        [JsonPropertyName("s")]
-        public int? SequenceNumber { get; set; }
-
-        [JsonPropertyName("t")]
-        public string? Event { get; set; }
-    }
-
     private static JsonGatewayMessage CreateRateLimitedMessage(int seq)
     {
         return new()
