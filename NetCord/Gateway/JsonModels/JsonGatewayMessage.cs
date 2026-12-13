@@ -3,17 +3,17 @@ using System.Text.Json.Serialization;
 
 namespace NetCord.Gateway.JsonModels;
 
-internal class JsonGatewayMessage
+public class JsonGatewayMessage
 {
     [JsonPropertyName("op")]
-    public GatewayOpcode Opcode { get; set; }
+    public GatewayOpcode Opcode { get; init; }
 
     [JsonPropertyName("d")]
-    public JsonElement? Data { get; set; }
+    public JsonElement? Data { get; init; }
 
     [JsonPropertyName("s")]
-    public int? SequenceNumber { get; set; }
+    public int? SequenceNumber { get; init; }
 
     [JsonPropertyName("t")]
-    public string? Event { get; set; }
+    public string? Event { get; init; }
 }
